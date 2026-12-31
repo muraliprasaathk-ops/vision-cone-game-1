@@ -103,6 +103,10 @@ export const LEVELS = [
       { x: 360, y: 180, w: 240, h: 32 },
       { x: 360, y: 388, w: 240, h: 32 },
     ],
+    movingBlockers: [
+      { x: 280, y: 260, w: 28, h: 80, endX: 280, endY: 420, speed: 75 },
+      { x: 640, y: 340, w: 28, h: 80, endX: 640, endY: 160, speed: 75 },
+    ],
     guards: [
       {
         x: 320,

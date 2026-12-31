@@ -2,6 +2,7 @@ import { InputHandler } from "./core/input.js";
 import { circleRectIntersects } from "./core/collision.js";
 import { Player } from "./entities/player.js";
 import { Guard } from "./entities/guard.js";
+import { MovingBlocker } from "./entities/blocker.js";
 import { LevelManager } from "./levels/levelManager.js";
 import { HUD } from "./ui/hud.js";
 
@@ -34,15 +35,18 @@ const hud = new HUD();
 
 let player = null;
 let guards = [];
+let movingBlockers = [];
 let gameState = "menu"; // "menu" | "playing" | "caught" | "won"
 let lastTime = 0;
 
 function loadCurrentLevel() {
   const level = levelManager.getCurrentLevel();
   player = new Player(level.playerStart.x, level.playerStart.y);
+  movingBlockers = (level.movingBlockers || []).map((b) => new MovingBlocker(b));
+  const obstacles = [...level.walls, ...movingBlockers];
   guards = level.guards.map((g) => {
     const guard = new Guard(g);
-    guard.computeVisionCone(level.walls);
+    guard.computeVisionCone(obstacles);
     return guard;
   });
   hud.setLevel(levelManager.currentIndex + 1);
@@ -94,9 +98,15 @@ function update(dt) {
 
   const level = levelManager.getCurrentLevel();
   const bounds = { width: LOGICAL_WIDTH, height: LOGICAL_HEIGHT };
-  player.update(dt, input, level.walls, bounds);
+
+  for (const blocker of movingBlockers) {
+    blocker.update(dt);
+  }
+
+  const obstacles = [...level.walls, ...movingBlockers];
+  player.update(dt, input, obstacles, bounds);
   for (const guard of guards) {
-    guard.update(dt, level.walls);
+    guard.update(dt, obstacles);
   }
 
   const inSafeZone =
@@ -105,7 +115,7 @@ function update(dt) {
       circleRectIntersects(player.x, player.y, player.radius, zone)
     );
 
-  if (!inSafeZone && guards.some((guard) => guard.canSeePlayer(player, level.walls))) {
+  if (!inSafeZone && guards.some((guard) => guard.canSeePlayer(player, obstacles))) {
     gameState = "caught";
     hud.setStatus("Detected!", "alert");
     showOverlay(
@@ -207,6 +217,11 @@ function render() {
   for (const wall of level.walls) {
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
     ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+  }
+
+  // Moving blockers
+  for (const blocker of movingBlockers) {
+    blocker.render(ctx);
   }
 
   // Outer game boundaries
