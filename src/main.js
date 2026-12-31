@@ -40,7 +40,11 @@ let lastTime = 0;
 function loadCurrentLevel() {
   const level = levelManager.getCurrentLevel();
   player = new Player(level.playerStart.x, level.playerStart.y);
-  guards = level.guards.map((g) => new Guard(g));
+  guards = level.guards.map((g) => {
+    const guard = new Guard(g);
+    guard.computeVisionCone(level.walls);
+    return guard;
+  });
   hud.setLevel(levelManager.currentIndex + 1);
 }
 
@@ -79,6 +83,9 @@ restartBtn.addEventListener("click", startGame);
 window.addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "r" && gameState !== "menu") {
     startGame();
+  } else if ((e.key === "Enter" || e.key === " ") && gameState !== "playing") {
+    e.preventDefault();
+    handleOverlayAction();
   }
 });
 
