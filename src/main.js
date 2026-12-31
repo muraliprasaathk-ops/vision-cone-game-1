@@ -90,7 +90,10 @@ function handleOverlayAction() {
 }
 
 overlayBtn.addEventListener("click", handleOverlayAction);
-restartBtn.addEventListener("click", startGame);
+restartBtn.addEventListener("click", () => {
+  restartBtn.blur();
+  startGame();
+});
 
 window.addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "r" && gameState !== "menu") {
