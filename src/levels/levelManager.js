@@ -5,6 +5,10 @@ export class LevelManager {
     this.currentIndex = 0;
   }
 
+  getTotalLevels() {
+    return LEVELS.length;
+  }
+
   getCurrentLevel() {
     return LEVELS[this.currentIndex];
   }

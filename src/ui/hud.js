@@ -6,8 +6,10 @@ export class HUD {
     this.statusEl = document.getElementById("status-display");
   }
 
-  setLevel(levelNumber) {
-    if (this.levelEl) this.levelEl.textContent = String(levelNumber);
+  setLevel(levelNumber, totalLevels) {
+    if (this.levelEl) {
+      this.levelEl.textContent = totalLevels ? `${levelNumber} / ${totalLevels}` : String(levelNumber);
+    }
   }
 
   setTime(seconds) {

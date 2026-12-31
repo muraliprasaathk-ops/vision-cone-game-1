@@ -54,7 +54,7 @@ function loadCurrentLevel() {
   });
   levelTime = 0;
   wasAlerted = false;
-  hud.setLevel(levelManager.currentIndex + 1);
+  hud.setLevel(levelManager.currentIndex + 1, levelManager.getTotalLevels());
   hud.setTime(0);
   hud.setScore(totalScore);
 }
