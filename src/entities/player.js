@@ -1,4 +1,4 @@
-import { circleRectIntersects } from "../core/collision.js";
+import { resolveCircleRect } from "../core/collision.js";
 
 export class Player {
   constructor(x, y) {
@@ -26,20 +26,15 @@ export class Player {
 
     this.facing = Math.atan2(dy, dx);
 
-    const stepX = dx * this.speed * dt;
-    const stepY = dy * this.speed * dt;
+    this.x += dx * this.speed * dt;
+    this.y += dy * this.speed * dt;
 
-    // Move X and resolve wall/boundary collisions
-    const nextX = Math.max(this.radius, Math.min(bounds.width - this.radius, this.x + stepX));
-    if (!walls.some((wall) => circleRectIntersects(nextX, this.y, this.radius, wall))) {
-      this.x = nextX;
+    for (const wall of walls) {
+      resolveCircleRect(this, wall);
     }
 
-    // Move Y and resolve wall/boundary collisions
-    const nextY = Math.max(this.radius, Math.min(bounds.height - this.radius, this.y + stepY));
-    if (!walls.some((wall) => circleRectIntersects(this.x, nextY, this.radius, wall))) {
-      this.y = nextY;
-    }
+    this.x = Math.max(this.radius, Math.min(bounds.width - this.radius, this.x));
+    this.y = Math.max(this.radius, Math.min(bounds.height - this.radius, this.y));
   }
 
   render(ctx) {
