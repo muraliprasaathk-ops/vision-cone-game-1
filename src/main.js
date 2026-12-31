@@ -37,6 +37,9 @@ let player = null;
 let guards = [];
 let movingBlockers = [];
 let gameState = "menu"; // "menu" | "playing" | "caught" | "won"
+let levelTime = 0;
+let totalScore = 0;
+let wasAlerted = false;
 let lastTime = 0;
 
 function loadCurrentLevel() {
@@ -49,7 +52,11 @@ function loadCurrentLevel() {
     guard.computeVisionCone(obstacles);
     return guard;
   });
+  levelTime = 0;
+  wasAlerted = false;
   hud.setLevel(levelManager.currentIndex + 1);
+  hud.setTime(0);
+  hud.setScore(totalScore);
 }
 
 function showOverlay(title, message, buttonText) {
@@ -76,6 +83,7 @@ function handleOverlayAction() {
       levelManager.nextLevel();
     } else {
       levelManager.reset();
+      totalScore = 0;
     }
   }
   startGame();
@@ -98,6 +106,9 @@ function update(dt) {
 
   const level = levelManager.getCurrentLevel();
   const bounds = { width: LOGICAL_WIDTH, height: LOGICAL_HEIGHT };
+
+  levelTime += dt;
+  hud.setTime(levelTime);
 
   for (const blocker of movingBlockers) {
     blocker.update(dt);
@@ -141,6 +152,7 @@ function update(dt) {
     );
     return;
   } else if (anyAlerted) {
+    wasAlerted = true;
     hud.setStatus("Suspicious!", "alert");
   } else {
     hud.setStatus("Stealth", "stealth");
@@ -149,17 +161,23 @@ function update(dt) {
   // Check exit point for level completion
   if (circleRectIntersects(player.x, player.y, player.radius, level.exit)) {
     gameState = "won";
+    const timeBonus = Math.max(100, Math.round(1000 - levelTime * 15));
+    const stealthBonus = wasAlerted ? 0 : 250;
+    const levelScore = timeBonus + stealthBonus;
+    totalScore += levelScore;
+    hud.setScore(totalScore);
     hud.setStatus("Cleared!", "won");
+
+    const summary = `Time: ${levelTime.toFixed(1)}s | Level Score: +${levelScore}${
+      stealthBonus > 0 ? " (Unseen +250!)" : ""
+    }`;
+
     if (levelManager.hasNextLevel()) {
-      showOverlay(
-        `${level.name} Complete!`,
-        "You reached the exit safely. Ready for the next level?",
-        "Next Level"
-      );
+      showOverlay(`${level.name} Complete!`, summary, "Next Level");
     } else {
       showOverlay(
         "Mission Complete!",
-        "You cleared all levels without getting caught.",
+        `${summary} | Final Score: ${totalScore}`,
         "Play Again"
       );
     }
