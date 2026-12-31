@@ -3,6 +3,10 @@ export const LEVELS = [
     name: "Level 1",
     playerStart: { x: 60, y: 300 },
     exit: { x: 880, y: 270, w: 50, h: 60 },
+    safeZones: [
+      { x: 40, y: 260, w: 60, h: 80 },
+      { x: 350, y: 260, w: 60, h: 80 },
+    ],
     paths: [
       { x: 40, y: 260, w: 200, h: 80 },
       { x: 200, y: 120, w: 80, h: 360 },
@@ -77,6 +81,58 @@ export const LEVELS = [
         range: 160,
         sweepSpeed: 1.6,
         sweepRange: Math.PI / 2.2,
+      },
+    ],
+  },
+  {
+    name: "Level 2",
+    playerStart: { x: 60, y: 520 },
+    exit: { x: 880, y: 50, w: 50, h: 60 },
+    safeZones: [
+      { x: 40, y: 490, w: 60, h: 70 },
+      { x: 450, y: 270, w: 60, h: 60 },
+    ],
+    paths: [
+      { x: 40, y: 490, w: 880, h: 70 },
+      { x: 40, y: 50, w: 880, h: 70 },
+      { x: 450, y: 50, w: 60, h: 510 },
+    ],
+    walls: [
+      { x: 220, y: 180, w: 32, h: 240 },
+      { x: 700, y: 180, w: 32, h: 240 },
+      { x: 360, y: 180, w: 240, h: 32 },
+      { x: 360, y: 388, w: 240, h: 32 },
+    ],
+    guards: [
+      {
+        x: 320,
+        y: 525,
+        angle: 0,
+        range: 190,
+        speed: 110,
+        waypoints: [
+          { x: 160, y: 525 },
+          { x: 800, y: 525 },
+        ],
+      },
+      {
+        x: 640,
+        y: 85,
+        angle: Math.PI,
+        range: 190,
+        speed: 110,
+        waypoints: [
+          { x: 800, y: 85 },
+          { x: 160, y: 85 },
+        ],
+      },
+      {
+        x: 480,
+        y: 260,
+        angle: Math.PI / 2,
+        range: 170,
+        sweepSpeed: 2.0,
+        sweepRange: Math.PI / 1.8,
       },
     ],
   },

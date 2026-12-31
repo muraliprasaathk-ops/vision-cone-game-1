@@ -8,7 +8,10 @@ export class HUD {
     if (this.levelEl) this.levelEl.textContent = String(levelNumber);
   }
 
-  setStatus(statusText) {
-    if (this.statusEl) this.statusEl.textContent = statusText;
+  setStatus(statusText, stateClass = "stealth") {
+    if (this.statusEl) {
+      this.statusEl.textContent = statusText;
+      this.statusEl.className = `status-badge ${stateClass}`;
+    }
   }
 }

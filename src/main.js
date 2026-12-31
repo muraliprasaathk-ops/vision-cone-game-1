@@ -1,4 +1,5 @@
 import { InputHandler } from "./core/input.js";
+import { circleRectIntersects } from "./core/collision.js";
 import { Player } from "./entities/player.js";
 import { Guard } from "./entities/guard.js";
 import { LevelManager } from "./levels/levelManager.js";
@@ -57,11 +58,22 @@ function hideOverlay() {
 function startGame() {
   loadCurrentLevel();
   gameState = "playing";
-  hud.setStatus("Stealth");
+  hud.setStatus("Stealth", "stealth");
   hideOverlay();
 }
 
-overlayBtn.addEventListener("click", startGame);
+function handleOverlayAction() {
+  if (gameState === "won") {
+    if (levelManager.hasNextLevel()) {
+      levelManager.nextLevel();
+    } else {
+      levelManager.reset();
+    }
+  }
+  startGame();
+}
+
+overlayBtn.addEventListener("click", handleOverlayAction);
 restartBtn.addEventListener("click", startGame);
 
 window.addEventListener("keydown", (e) => {
@@ -78,6 +90,25 @@ function update(dt) {
   player.update(dt, input, level.walls, bounds);
   for (const guard of guards) {
     guard.update(dt, level.walls);
+  }
+
+  // Check exit point for level completion
+  if (circleRectIntersects(player.x, player.y, player.radius, level.exit)) {
+    gameState = "won";
+    hud.setStatus("Cleared!", "won");
+    if (levelManager.hasNextLevel()) {
+      showOverlay(
+        `${level.name} Complete!`,
+        "You reached the exit safely. Ready for the next level?",
+        "Next Level"
+      );
+    } else {
+      showOverlay(
+        "Mission Complete!",
+        "You cleared all levels without getting caught.",
+        "Play Again"
+      );
+    }
   }
 }
 
@@ -112,6 +143,23 @@ function render() {
     ctx.fillStyle = "rgba(48, 54, 61, 0.25)";
     for (const path of level.paths) {
       ctx.fillRect(path.x, path.y, path.w, path.h);
+    }
+  }
+
+  // Safe zones
+  if (level.safeZones) {
+    ctx.fillStyle = "rgba(56, 139, 253, 0.14)";
+    ctx.strokeStyle = "rgba(88, 166, 255, 0.5)";
+    ctx.lineWidth = 1.5;
+    for (const zone of level.safeZones) {
+      ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+      ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
+      ctx.fillStyle = "#58a6ff";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("SAFE", zone.x + zone.w / 2, zone.y + zone.h / 2);
+      ctx.fillStyle = "rgba(56, 139, 253, 0.14)";
     }
   }
 
