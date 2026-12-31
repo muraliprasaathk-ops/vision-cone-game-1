@@ -1,3 +1,5 @@
+import { castRay } from "../core/collision.js";
+
 export class Guard {
   constructor({
     x,
@@ -17,36 +19,65 @@ export class Guard {
     this.currentWaypoint = 0;
     this.radius = 12;
     this.speed = speed;
+    this.visionPolygon = [];
   }
 
-  update(dt) {
-    if (this.waypoints.length < 2) return;
+  update(dt, walls = []) {
+    if (this.waypoints.length >= 2) {
+      const target = this.waypoints[this.currentWaypoint];
+      const dx = target.x - this.x;
+      const dy = target.y - this.y;
+      const dist = Math.hypot(dx, dy);
 
-    const target = this.waypoints[this.currentWaypoint];
-    const dx = target.x - this.x;
-    const dy = target.y - this.y;
-    const dist = Math.hypot(dx, dy);
-
-    if (dist < 4) {
-      this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
-      return;
+      if (dist < 4) {
+        this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
+      } else {
+        this.angle = Math.atan2(dy, dx);
+        const step = Math.min(this.speed * dt, dist);
+        this.x += (dx / dist) * step;
+        this.y += (dy / dist) * step;
+      }
     }
 
-    this.angle = Math.atan2(dy, dx);
-    const step = Math.min(this.speed * dt, dist);
-    this.x += (dx / dist) * step;
-    this.y += (dy / dist) * step;
+    this.computeVisionCone(walls);
+  }
+
+  computeVisionCone(walls) {
+    const rayCount = 40;
+    const startAngle = this.angle - this.fov / 2;
+    const stepAngle = this.fov / rayCount;
+    const points = [{ x: this.x, y: this.y }];
+
+    for (let i = 0; i <= rayCount; i++) {
+      const rayAngle = startAngle + i * stepAngle;
+      const hit = castRay(this.x, this.y, rayAngle, this.range, walls);
+      points.push({ x: hit.x, y: hit.y });
+    }
+
+    this.visionPolygon = points;
   }
 
   render(ctx) {
     // Vision cone
     ctx.save();
-    ctx.fillStyle = "rgba(248, 81, 73, 0.22)";
+    const gradient = ctx.createRadialGradient(this.x, this.y, 8, this.x, this.y, this.range);
+    gradient.addColorStop(0, "rgba(248, 81, 73, 0.38)");
+    gradient.addColorStop(1, "rgba(248, 81, 73, 0.10)");
+
+    ctx.fillStyle = gradient;
     ctx.strokeStyle = "rgba(248, 81, 73, 0.55)";
     ctx.lineWidth = 1.5;
+
     ctx.beginPath();
-    ctx.moveTo(this.x, this.y);
-    ctx.arc(this.x, this.y, this.range, this.angle - this.fov / 2, this.angle + this.fov / 2);
+    if (this.visionPolygon.length > 2) {
+      ctx.moveTo(this.visionPolygon[0].x, this.visionPolygon[0].y);
+      for (let i = 1; i < this.visionPolygon.length; i++) {
+        ctx.lineTo(this.visionPolygon[i].x, this.visionPolygon[i].y);
+      }
+    } else {
+      ctx.moveTo(this.x, this.y);
+      ctx.arc(this.x, this.y, this.range, this.angle - this.fov / 2, this.angle + this.fov / 2);
+    }
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
