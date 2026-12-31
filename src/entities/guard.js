@@ -9,9 +9,13 @@ export class Guard {
     range = 180,
     waypoints = [],
     speed = 80,
+    turnSpeed = 6,
+    sweepSpeed = 0,
+    sweepRange = Math.PI / 2,
   }) {
     this.x = x;
     this.y = y;
+    this.baseAngle = angle;
     this.angle = angle;
     this.fov = fov;
     this.range = range;
@@ -19,6 +23,10 @@ export class Guard {
     this.currentWaypoint = 0;
     this.radius = 12;
     this.speed = speed;
+    this.turnSpeed = turnSpeed;
+    this.sweepSpeed = sweepSpeed;
+    this.sweepRange = sweepRange;
+    this.sweepTime = 0;
     this.visionPolygon = [];
   }
 
@@ -32,11 +40,19 @@ export class Guard {
       if (dist < 4) {
         this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
       } else {
-        this.angle = Math.atan2(dy, dx);
+        const targetAngle = Math.atan2(dy, dx);
+        let diff = targetAngle - this.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.angle += diff * Math.min(1, this.turnSpeed * dt);
+
         const step = Math.min(this.speed * dt, dist);
         this.x += (dx / dist) * step;
         this.y += (dy / dist) * step;
       }
+    } else if (this.sweepSpeed !== 0) {
+      this.sweepTime += dt * this.sweepSpeed;
+      this.angle = this.baseAngle + Math.sin(this.sweepTime) * this.sweepRange;
     }
 
     this.computeVisionCone(walls);

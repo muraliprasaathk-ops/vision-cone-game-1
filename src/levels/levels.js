@@ -69,6 +69,15 @@ export const LEVELS = [
           { x: 720, y: 140 },
         ],
       },
+      // Stationary sweeping lookout near center
+      {
+        x: 480,
+        y: 300,
+        angle: Math.PI,
+        range: 160,
+        sweepSpeed: 1.6,
+        sweepRange: Math.PI / 2.2,
+      },
     ],
   },
 ];
