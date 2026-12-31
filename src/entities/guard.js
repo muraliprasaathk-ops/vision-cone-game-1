@@ -27,28 +27,36 @@ export class Guard {
     this.sweepSpeed = sweepSpeed;
     this.sweepRange = sweepRange;
     this.sweepTime = 0;
+    this.waitTimer = 0;
+    this.pauseDuration = 0.4;
+    this.alertProgress = 0;
     this.visionPolygon = [];
   }
 
   update(dt, walls = []) {
     if (this.waypoints.length >= 2) {
-      const target = this.waypoints[this.currentWaypoint];
-      const dx = target.x - this.x;
-      const dy = target.y - this.y;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist < 4) {
-        this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
+      if (this.waitTimer > 0) {
+        this.waitTimer = Math.max(0, this.waitTimer - dt);
       } else {
-        const targetAngle = Math.atan2(dy, dx);
-        let diff = targetAngle - this.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        this.angle += diff * Math.min(1, this.turnSpeed * dt);
+        const target = this.waypoints[this.currentWaypoint];
+        const dx = target.x - this.x;
+        const dy = target.y - this.y;
+        const dist = Math.hypot(dx, dy);
 
-        const step = Math.min(this.speed * dt, dist);
-        this.x += (dx / dist) * step;
-        this.y += (dy / dist) * step;
+        if (dist < 4) {
+          this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
+          this.waitTimer = this.pauseDuration;
+        } else {
+          const targetAngle = Math.atan2(dy, dx);
+          let diff = targetAngle - this.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          this.angle += diff * Math.min(1, this.turnSpeed * dt);
+
+          const step = Math.min(this.speed * dt, dist);
+          this.x += (dx / dist) * step;
+          this.y += (dy / dist) * step;
+        }
       }
     } else if (this.sweepSpeed !== 0) {
       this.sweepTime += dt * this.sweepSpeed;
@@ -92,15 +100,16 @@ export class Guard {
   }
 
   render(ctx) {
-    // Vision cone
+    // Vision cone (intensifies as alertProgress rises)
     ctx.save();
+    const alphaBoost = this.alertProgress * 0.25;
     const gradient = ctx.createRadialGradient(this.x, this.y, 8, this.x, this.y, this.range);
-    gradient.addColorStop(0, "rgba(248, 81, 73, 0.38)");
-    gradient.addColorStop(1, "rgba(248, 81, 73, 0.10)");
+    gradient.addColorStop(0, `rgba(248, 81, 73, ${0.38 + alphaBoost})`);
+    gradient.addColorStop(1, `rgba(248, 81, 73, ${0.10 + alphaBoost * 0.5})`);
 
     ctx.fillStyle = gradient;
-    ctx.strokeStyle = "rgba(248, 81, 73, 0.55)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = this.alertProgress > 0 ? "rgba(255, 120, 110, 0.85)" : "rgba(248, 81, 73, 0.55)";
+    ctx.lineWidth = this.alertProgress > 0 ? 2 : 1.5;
 
     ctx.beginPath();
     if (this.visionPolygon.length > 2) {

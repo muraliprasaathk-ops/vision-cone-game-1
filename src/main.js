@@ -115,7 +115,23 @@ function update(dt) {
       circleRectIntersects(player.x, player.y, player.radius, zone)
     );
 
-  if (!inSafeZone && guards.some((guard) => guard.canSeePlayer(player, obstacles))) {
+  let anyAlerted = false;
+  let caught = false;
+
+  for (const guard of guards) {
+    const seesPlayer = !inSafeZone && guard.canSeePlayer(player, obstacles);
+    if (seesPlayer) {
+      guard.alertProgress = Math.min(1, guard.alertProgress + dt * 2.8);
+      anyAlerted = true;
+      if (guard.alertProgress >= 1) {
+        caught = true;
+      }
+    } else {
+      guard.alertProgress = Math.max(0, guard.alertProgress - dt * 1.5);
+    }
+  }
+
+  if (caught) {
     gameState = "caught";
     hud.setStatus("Detected!", "alert");
     showOverlay(
@@ -124,6 +140,10 @@ function update(dt) {
       "Try Again"
     );
     return;
+  } else if (anyAlerted) {
+    hud.setStatus("Suspicious!", "alert");
+  } else {
+    hud.setStatus("Stealth", "stealth");
   }
 
   // Check exit point for level completion
