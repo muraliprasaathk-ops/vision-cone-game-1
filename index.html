@@ -9,10 +9,12 @@
 <body>
   <div id="game-container">
     <header id="hud">
-      <div class="hud-item">Level: <span id="level-display">1</span></div>
-      <div class="hud-item">Status: <span id="status-display">Ready</span></div>
+      <div class="hud-left">
+        <div class="hud-item">Level: <span id="level-display" class="badge">1</span></div>
+        <div class="hud-item">Status: <span id="status-display" class="status-badge stealth">Ready</span></div>
+      </div>
       <div class="hud-actions">
-        <span class="controls-hint">Move: WASD / Arrows | Restart: R</span>
+        <span class="controls-hint">Move: WASD / Arrows &bull; Restart: R</span>
         <button id="restart-btn" type="button">Restart</button>
       </div>
     </header>
@@ -27,6 +29,13 @@
         </div>
       </div>
     </div>
+
+    <footer id="legend">
+      <span class="legend-item"><i class="dot player"></i> Player</span>
+      <span class="legend-item"><i class="dot guard"></i> Guard</span>
+      <span class="legend-item"><i class="dot cone"></i> Vision Cone</span>
+      <span class="legend-item"><i class="dot exit"></i> Exit Zone</span>
+    </footer>
   </div>
   <script type="module" src="src/main.js"></script>
 </body>
