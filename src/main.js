@@ -64,6 +64,12 @@ function startGame() {
 overlayBtn.addEventListener("click", startGame);
 restartBtn.addEventListener("click", startGame);
 
+window.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() === "r" && gameState !== "menu") {
+    startGame();
+  }
+});
+
 function update(dt) {
   if (gameState !== "playing") return;
 

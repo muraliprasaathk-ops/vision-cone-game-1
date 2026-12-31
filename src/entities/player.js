@@ -1,3 +1,5 @@
+import { circleRectIntersects } from "../core/collision.js";
+
 export class Player {
   constructor(x, y) {
     this.x = x;
@@ -8,7 +10,36 @@ export class Player {
   }
 
   update(dt, input, walls, bounds) {
-    // Movement and wall collision will be implemented here
+    let dx = 0;
+    let dy = 0;
+
+    if (input.isDown("w") || input.isDown("arrowup")) dy -= 1;
+    if (input.isDown("s") || input.isDown("arrowdown")) dy += 1;
+    if (input.isDown("a") || input.isDown("arrowleft")) dx -= 1;
+    if (input.isDown("d") || input.isDown("arrowright")) dx += 1;
+
+    if (dx === 0 && dy === 0) return;
+
+    const length = Math.hypot(dx, dy);
+    dx /= length;
+    dy /= length;
+
+    this.facing = Math.atan2(dy, dx);
+
+    const stepX = dx * this.speed * dt;
+    const stepY = dy * this.speed * dt;
+
+    // Move X and resolve wall/boundary collisions
+    const nextX = Math.max(this.radius, Math.min(bounds.width - this.radius, this.x + stepX));
+    if (!walls.some((wall) => circleRectIntersects(nextX, this.y, this.radius, wall))) {
+      this.x = nextX;
+    }
+
+    // Move Y and resolve wall/boundary collisions
+    const nextY = Math.max(this.radius, Math.min(bounds.height - this.radius, this.y + stepY));
+    if (!walls.some((wall) => circleRectIntersects(this.x, nextY, this.radius, wall))) {
+      this.y = nextY;
+    }
   }
 
   render(ctx) {
