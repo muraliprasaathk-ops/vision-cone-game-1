@@ -101,6 +101,14 @@ function render() {
 
   const level = levelManager.getCurrentLevel();
 
+  // Paths / floor corridors
+  if (level.paths) {
+    ctx.fillStyle = "rgba(48, 54, 61, 0.25)";
+    for (const path of level.paths) {
+      ctx.fillRect(path.x, path.y, path.w, path.h);
+    }
+  }
+
   // Exit zone
   ctx.fillStyle = "rgba(46, 160, 67, 0.25)";
   ctx.strokeStyle = "#2ea043";
@@ -122,6 +130,11 @@ function render() {
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
     ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
   }
+
+  // Outer game boundaries
+  ctx.strokeStyle = "#484f58";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, LOGICAL_WIDTH - 4, LOGICAL_HEIGHT - 4);
 
   // Entities
   for (const guard of guards) {
