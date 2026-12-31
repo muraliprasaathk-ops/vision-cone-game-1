@@ -10,10 +10,23 @@
   <div id="game-container">
     <header id="hud">
       <div class="hud-item">Level: <span id="level-display">1</span></div>
-      <div class="hud-item">Status: <span id="status-display">Stealth</span></div>
-      <div class="hud-item controls-hint">Move: WASD / Arrows | Restart: R</div>
+      <div class="hud-item">Status: <span id="status-display">Ready</span></div>
+      <div class="hud-actions">
+        <span class="controls-hint">Move: WASD / Arrows | Restart: R</span>
+        <button id="restart-btn" type="button">Restart</button>
+      </div>
     </header>
-    <canvas id="game-canvas" width="960" height="600"></canvas>
+
+    <div id="canvas-wrapper">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <h1 id="overlay-title">Vision Cone Game</h1>
+          <p id="overlay-message">Reach the green exit zone without entering any guard's vision cone.</p>
+          <button id="overlay-btn" type="button">Start Game</button>
+        </div>
+      </div>
+    </div>
   </div>
   <script type="module" src="src/main.js"></script>
 </body>
