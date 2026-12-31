@@ -1,17 +1,41 @@
 export class Guard {
-  constructor({ x, y, angle = 0, fov = Math.PI / 3, range = 180, waypoints = [] }) {
+  constructor({
+    x,
+    y,
+    angle = 0,
+    fov = Math.PI / 3,
+    range = 180,
+    waypoints = [],
+    speed = 80,
+  }) {
     this.x = x;
     this.y = y;
     this.angle = angle;
     this.fov = fov;
     this.range = range;
     this.waypoints = waypoints;
+    this.currentWaypoint = 0;
     this.radius = 12;
-    this.speed = 80;
+    this.speed = speed;
   }
 
-  update(dt, walls) {
-    // Patrol and vision cone logic will be implemented here
+  update(dt) {
+    if (this.waypoints.length < 2) return;
+
+    const target = this.waypoints[this.currentWaypoint];
+    const dx = target.x - this.x;
+    const dy = target.y - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 4) {
+      this.currentWaypoint = (this.currentWaypoint + 1) % this.waypoints.length;
+      return;
+    }
+
+    this.angle = Math.atan2(dy, dx);
+    const step = Math.min(this.speed * dt, dist);
+    this.x += (dx / dist) * step;
+    this.y += (dy / dist) * step;
   }
 
   render(ctx) {
