@@ -7,6 +7,20 @@ import { HUD } from "./ui/hud.js";
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 
+const LOGICAL_WIDTH = 960;
+const LOGICAL_HEIGHT = 600;
+
+function configureCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = LOGICAL_WIDTH * dpr;
+  canvas.height = LOGICAL_HEIGHT * dpr;
+  canvas.style.width = `${LOGICAL_WIDTH}px`;
+  canvas.style.height = `${LOGICAL_HEIGHT}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+configureCanvas();
+
 const overlay = document.getElementById("overlay");
 const overlayTitle = document.getElementById("overlay-title");
 const overlayMessage = document.getElementById("overlay-message");
@@ -54,7 +68,7 @@ function update(dt) {
   if (gameState !== "playing") return;
 
   const level = levelManager.getCurrentLevel();
-  const bounds = { width: canvas.width, height: canvas.height };
+  const bounds = { width: LOGICAL_WIDTH, height: LOGICAL_HEIGHT };
   player.update(dt, input, level.walls, bounds);
   for (const guard of guards) {
     guard.update(dt, level.walls);
@@ -66,23 +80,23 @@ function renderGrid() {
   ctx.lineWidth = 1;
   const gridSize = 40;
 
-  for (let x = 0; x <= canvas.width; x += gridSize) {
+  for (let x = 0; x <= LOGICAL_WIDTH; x += gridSize) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
+    ctx.lineTo(x, LOGICAL_HEIGHT);
     ctx.stroke();
   }
 
-  for (let y = 0; y <= canvas.height; y += gridSize) {
+  for (let y = 0; y <= LOGICAL_HEIGHT; y += gridSize) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
+    ctx.lineTo(LOGICAL_WIDTH, y);
     ctx.stroke();
   }
 }
 
 function render() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
   renderGrid();
 
   const level = levelManager.getCurrentLevel();
@@ -94,10 +108,19 @@ function render() {
   ctx.fillRect(level.exit.x, level.exit.y, level.exit.w, level.exit.h);
   ctx.strokeRect(level.exit.x, level.exit.y, level.exit.w, level.exit.h);
 
+  ctx.fillStyle = "#3fb950";
+  ctx.font = "600 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("EXIT", level.exit.x + level.exit.w / 2, level.exit.y + level.exit.h / 2);
+
   // Walls
   ctx.fillStyle = "#30363d";
+  ctx.strokeStyle = "#484f58";
+  ctx.lineWidth = 1.5;
   for (const wall of level.walls) {
     ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+    ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
   }
 
   // Entities
