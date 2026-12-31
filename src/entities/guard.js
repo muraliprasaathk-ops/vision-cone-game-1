@@ -73,6 +73,24 @@ export class Guard {
     this.visionPolygon = points;
   }
 
+  canSeePlayer(player, walls) {
+    const dx = player.x - this.x;
+    const dy = player.y - this.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > this.range + player.radius) return false;
+
+    const angleToPlayer = Math.atan2(dy, dx);
+    let angleDiff = angleToPlayer - this.angle;
+    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+
+    if (Math.abs(angleDiff) > this.fov / 2) return false;
+
+    const hit = castRay(this.x, this.y, angleToPlayer, dist, walls);
+    return hit.dist >= dist - player.radius;
+  }
+
   render(ctx) {
     // Vision cone
     ctx.save();

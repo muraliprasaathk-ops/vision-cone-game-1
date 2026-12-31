@@ -92,6 +92,23 @@ function update(dt) {
     guard.update(dt, level.walls);
   }
 
+  const inSafeZone =
+    level.safeZones &&
+    level.safeZones.some((zone) =>
+      circleRectIntersects(player.x, player.y, player.radius, zone)
+    );
+
+  if (!inSafeZone && guards.some((guard) => guard.canSeePlayer(player, level.walls))) {
+    gameState = "caught";
+    hud.setStatus("Detected!", "alert");
+    showOverlay(
+      "Caught!",
+      "A guard spotted you in their vision cone.",
+      "Try Again"
+    );
+    return;
+  }
+
   // Check exit point for level completion
   if (circleRectIntersects(player.x, player.y, player.radius, level.exit)) {
     gameState = "won";
